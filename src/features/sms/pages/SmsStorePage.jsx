@@ -1,4 +1,5 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { smsService } from '../../../services/smsService';
 import { 
   MessageSquare, 
@@ -7,10 +8,13 @@ import {
   Smartphone, 
   Loader2, 
   ShieldCheck,
-  AlertCircle 
+  AlertCircle,
+  Clock
 } from 'lucide-react';
 
 export default function SmsStorePage() {
+  const [searchParams] = useSearchParams();
+  const paymentReference = searchParams.get('reference');
   const [balance, setBalance] = useState(0);
   const [packs, setPacks] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -18,12 +22,10 @@ export default function SmsStorePage() {
   // État d'achat
   const [selectedPack, setSelectedPack] = useState(null);
   const [phone, setPhone] = useState('');
-  const [provider, setProvider] = useState('CM_OM');
   const [purchasing, setPurchasing] = useState(false);
   const [message, setMessage] = useState(null);
 
-  const fetchData = async () => {
-    setLoading(true);
+  const fetchData = useCallback(async () => {
     try {
       const data = await smsService.getSmsStoreInfo();
       const normalizedPacks = (data.packs || [
@@ -48,11 +50,64 @@ export default function SmsStorePage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
     fetchData();
-  }, []);
+  }, [fetchData]);
+
+  useEffect(() => {
+    if (!paymentReference) return undefined;
+
+    let active = true;
+    let timeoutId;
+    let attempts = 0;
+    const checkPayment = async () => {
+      if (!active) return;
+      attempts += 1;
+
+      try {
+        const result = await smsService.getSmsPurchaseStatus(paymentReference);
+        if (!active) return;
+
+        if (result.status === 'complete') {
+          setMessage({
+            type: 'success',
+            text: `Paiement confirmé ! ${Number(result.sms_count).toLocaleString('fr-FR')} SMS ont été ajoutés à votre stock.`,
+          });
+          await fetchData();
+          return;
+        }
+        if (result.status === 'failed') {
+          setMessage({ type: 'error', text: result.message || 'Le paiement a été refusé ou annulé.' });
+          return;
+        }
+        setMessage({
+          type: 'pending',
+          text: attempts >= 60
+            ? 'Paiement toujours en attente. Actualisez cette page pour vérifier à nouveau.'
+            : 'Paiement en cours de confirmation. Ne relancez pas l’achat.',
+        });
+      } catch (err) {
+        if (!active) return;
+        console.error('Échec de vérification du paiement SMS:', err);
+        setMessage({
+          type: 'pending',
+          text: 'Impossible de vérifier le paiement pour le moment. La vérification va réessayer automatiquement.',
+        });
+      }
+
+      if (active && attempts < 60) {
+        timeoutId = setTimeout(checkPayment, 5000);
+      }
+    };
+
+    checkPayment();
+    return () => {
+      active = false;
+      clearTimeout(timeoutId);
+    };
+  }, [paymentReference, fetchData]);
 
   const handleBuy = async (e) => {
     e.preventDefault();
@@ -62,15 +117,23 @@ export default function SmsStorePage() {
     setMessage(null);
 
     try {
-      await smsService.buySmsPack({
+      const result = await smsService.buySmsPack({
         packId: selectedPack.id || selectedPack._id,
-        phone,
-        provider
+        phone
       });
-      setMessage({ type: 'success', text: 'Paiement initié ! Validez la transaction sur votre téléphone.' });
-      setTimeout(fetchData, 4000);
+      const checkoutUrl = new URL(result.payment_url);
+      if (
+        checkoutUrl.protocol !== 'https:'
+        || !(checkoutUrl.hostname === 'notchpay.co' || checkoutUrl.hostname.endsWith('.notchpay.co'))
+      ) {
+        throw new Error('Adresse de paiement Notch Pay invalide.');
+      }
+      window.location.assign(checkoutUrl.href);
     } catch (err) {
-      setMessage({ type: 'error', text: err.response?.data?.error || 'Erreur lors de l\'achat du pack SMS.' });
+      setMessage({
+        type: 'error',
+        text: err.response?.data?.error || err.message || 'Erreur lors de l\'achat du pack SMS.',
+      });
     } finally {
       setPurchasing(false);
     }
@@ -109,9 +172,15 @@ export default function SmsStorePage() {
         <div className={`p-4 rounded-2xl text-xs flex items-center gap-2 ${
           message.type === 'success'
             ? 'bg-emerald-500/10 border border-emerald-500/20 text-emerald-400'
-            : 'bg-red-500/10 border border-red-500/20 text-red-400'
+            : message.type === 'pending'
+              ? 'bg-amber-500/10 border border-amber-500/20 text-amber-300'
+              : 'bg-red-500/10 border border-red-500/20 text-red-400'
         }`}>
-          {message.type === 'success' ? <CheckCircle2 className="w-4 h-4 shrink-0" /> : <AlertCircle className="w-4 h-4 shrink-0" />}
+          {message.type === 'success'
+            ? <CheckCircle2 className="w-4 h-4 shrink-0" />
+            : message.type === 'pending'
+              ? <Clock className="w-4 h-4 shrink-0" />
+              : <AlertCircle className="w-4 h-4 shrink-0" />}
           <span>{message.text}</span>
         </div>
       )}
@@ -161,19 +230,7 @@ export default function SmsStorePage() {
           <ShieldCheck className="w-4 h-4 text-emerald-400" /> Payer le Pack Sélectionné ({selectedPack?.smsCount || 0} SMS)
         </h3>
 
-        <form onSubmit={handleBuy} className="grid grid-cols-1 sm:grid-cols-3 gap-4 items-end">
-          <div>
-            <label className="block text-xs font-medium text-slate-400 mb-1">Opérateur</label>
-            <select
-              value={provider}
-              onChange={(e) => setProvider(e.target.value)}
-              className="w-full px-3 py-2.5 bg-slate-800 border border-slate-700 rounded-xl text-xs text-white focus:outline-none focus:border-purple-500"
-            >
-              <option value="CM_OM">Orange Money</option>
-              <option value="CM_MOMO">MTN Mobile Money</option>
-            </select>
-          </div>
-
+        <form onSubmit={handleBuy} className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
           <div>
             <label className="block text-xs font-medium text-slate-400 mb-1">Numéro Débité</label>
             <div className="relative">
@@ -187,6 +244,9 @@ export default function SmsStorePage() {
                 className="w-full pl-9 pr-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-xs text-white focus:outline-none focus:border-purple-500 font-mono"
               />
             </div>
+            <p className="mt-1 text-[11px] text-slate-500">
+              Choisissez Orange Money ou MTN sur la page de paiement sécurisée.
+            </p>
           </div>
 
           <button

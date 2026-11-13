@@ -18,8 +18,12 @@ export const smsService = {
       pack_key: packKey,
       packId: packKey,
       phone: purchaseData.phone,
-      provider: purchaseData.provider,
     });
     return response.data;
-  }
+  },
+
+  getSmsPurchaseStatus: async (reference) => {
+    const response = await API.get(`/sms/purchase/${encodeURIComponent(reference)}`);
+    return response.data;
+  },
 };

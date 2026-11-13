@@ -3,24 +3,35 @@ import { CheckCircle2, Clock, XCircle } from 'lucide-react';
 
 export default function RecentTransactions({ transactions }) {
   const getStatusBadge = (status) => {
-    switch (status) {
-      case 'SUCCESS':
-      case 'PAID':
+    switch (String(status || '').trim().toLowerCase()) {
+      case 'success':
+      case 'complete':
+      case 'completed':
+      case 'paid':
+      case 'successful':
         return (
           <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
             <CheckCircle2 className="w-3.5 h-3.5" /> Réussi
           </span>
         );
-      case 'PENDING':
+      case 'pending':
         return (
           <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-amber-500/10 text-amber-400 border border-amber-500/20">
             <Clock className="w-3.5 h-3.5" /> En attente
           </span>
         );
-      default:
+      case 'failed':
+      case 'canceled':
+      case 'cancelled':
         return (
           <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-red-500/10 text-red-400 border border-red-500/20">
             <XCircle className="w-3.5 h-3.5" /> Échoué
+          </span>
+        );
+      default:
+        return (
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-slate-500/10 text-slate-400 border border-slate-500/20">
+            <Clock className="w-3.5 h-3.5" /> Inconnu
           </span>
         );
     }

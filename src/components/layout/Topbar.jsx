@@ -1,9 +1,22 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { authService } from '../../services/authService';
 import { LogOut, Menu, User } from 'lucide-react';
+import { dashboardService } from '../../services/dashboardService';
 
 export default function Topbar({ setIsOpen }) {
   const tenant = authService.getCurrentTenant();
+  const [smsBalance, setSmsBalance] = useState(null);
+
+  useEffect(() => {
+    let active = true;
+    dashboardService.getStats()
+      .then((stats) => {
+        if (active) setSmsBalance(Number(stats.smsBalance) || 0);
+      })
+      .catch(() => {});
+
+    return () => { active = false; };
+  }, []);
 
   return (
     <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-slate-800 bg-slate-900/90 px-4 backdrop-blur-md sm:px-6">
@@ -28,7 +41,9 @@ export default function Topbar({ setIsOpen }) {
         {/* Solde SMS rapide */}
         <div className="hidden items-center gap-2 rounded-full border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs sm:flex">
           <span className="text-slate-400">Solde SMS :</span>
-          <span className="font-bold text-indigo-300">{tenant?.sms_balance ?? 0} SMS</span>
+          <span className="font-bold text-indigo-300">
+            {smsBalance === null ? '—' : smsBalance.toLocaleString('fr-FR')} SMS
+          </span>
         </div>
 
         {/* Info Gérant */}

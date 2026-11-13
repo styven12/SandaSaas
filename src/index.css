@@ -43,6 +43,30 @@ a {
   transition: all 0.2s ease;
 }
 
+button:not(:disabled) {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+@media (hover: hover) {
+  button:not(:disabled):hover,
+  a[href]:hover {
+    filter: brightness(1.08);
+  }
+
+  button:not(:disabled):hover {
+    transform: translateY(-1px);
+  }
+}
+
+button:not(:disabled):active,
+a[href]:active {
+  transform: translateY(0) scale(0.98);
+}
+
 #root {
   min-height: 100vh;
 }

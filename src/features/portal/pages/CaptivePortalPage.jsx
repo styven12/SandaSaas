@@ -42,10 +42,15 @@ export default function CaptivePortalPage() {
   const [portalData, setPortalData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const paymentReference = searchParams.get('reference');
 
   // État du formulaire d'achat
   const [selectedPlan, setSelectedPlan] = useState(null);
-  const [phone, setPhone] = useState('');
+  const [phone, setPhone] = useState(() => (
+    paymentReference
+      ? sessionStorage.getItem(`pending-payment-phone:${paymentReference}`) || ''
+      : ''
+  ));
   const [whatsappPhone, setWhatsappPhone] = useState('');
   const [planPage, setPlanPage] = useState(0);
   const [step, setStep] = useState('SELECT_PLAN'); // SELECT_PLAN | PAYING | SUCCESS
@@ -98,6 +103,9 @@ export default function CaptivePortalPage() {
         mac,
         ip
       });
+      if (res.reference) {
+        sessionStorage.setItem(`pending-payment-phone:${res.reference}`, phone);
+      }
 
       const checkoutUrl = new URL(res.payment_url);
       if (
@@ -124,6 +132,7 @@ export default function CaptivePortalPage() {
         const res = await portalService.checkPaymentStatus(txId);
         if (res.status === 'complete') {
           paymentCompleted = true;
+          sessionStorage.removeItem(`pending-payment-phone:${txId}`);
           setCredentials(res.credentials || res.ticket);
           setWhatsappStatus(res.whatsapp_status || 'not_configured');
           setTicketDeliveryPhone(res.whatsapp_phone || '');
@@ -134,12 +143,13 @@ export default function CaptivePortalPage() {
           }
         } else if (res.status === 'failed') {
           clearInterval(interval);
+          sessionStorage.removeItem(`pending-payment-phone:${txId}`);
           setError("Paiement échoué ou annulé sur votre téléphone.");
           setStep('SELECT_PLAN');
           setPaymentLoading(false);
         }
       } catch (err) {
-        console.error(err);
+        console.error('Échec de vérification du paiement:', err);
       }
 
       if (attempts >= 60) { // Vérification WhatsApp pendant cinq minutes.
@@ -155,7 +165,6 @@ export default function CaptivePortalPage() {
     return () => clearInterval(interval);
   }, []);
 
-  const paymentReference = searchParams.get('reference');
   useEffect(() => {
     if (!paymentReference) return undefined;
     setStep('PAYING');

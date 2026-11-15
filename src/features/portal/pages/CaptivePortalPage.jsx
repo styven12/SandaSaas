@@ -224,14 +224,16 @@ export default function CaptivePortalPage() {
             </label>
             <div className="grid grid-cols-1 gap-2.5">
               {visiblePlans.map((plan) => {
-                const isSelected = selectedPlan?._id === plan._id || selectedPlan?.id === plan.id;
+                const selectedPlanId = selectedPlan?._id ?? selectedPlan?.id;
+                const planId = plan._id ?? plan.id;
+                const isSelected = selectedPlanId != null && selectedPlanId === planId;
                 return (
                   <div
                     key={plan._id || plan.id}
                     onClick={() => setSelectedPlan(plan)}
                     className={`p-4 rounded-2xl border transition cursor-pointer flex items-center justify-between ${
                       isSelected
-                        ? 'bg-blue-600/15 border-blue-500 text-white shadow-lg shadow-blue-500/10'
+                        ? 'bg-blue-600/20 border-blue-500 ring-2 ring-blue-500/30 text-white shadow-lg shadow-blue-500/20'
                         : 'bg-slate-900 border-slate-800 text-slate-300 hover:border-slate-700'
                     }`}
                   >

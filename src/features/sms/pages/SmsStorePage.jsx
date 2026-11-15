@@ -188,14 +188,16 @@ export default function SmsStorePage() {
       {/* Grille des Packs SMS */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         {packs.map((pack) => {
-          const isSelected = selectedPack?.id === pack.id || selectedPack?._id === pack._id;
+          const selectedPackId = selectedPack?._id ?? selectedPack?.id;
+          const packId = pack._id ?? pack.id;
+          const isSelected = selectedPackId != null && selectedPackId === packId;
           return (
             <div
               key={pack.id || pack._id}
               onClick={() => setSelectedPack(pack)}
               className={`p-6 rounded-2xl border transition cursor-pointer flex flex-col justify-between space-y-4 relative ${
                 isSelected
-                  ? 'bg-purple-600/10 border-purple-500 shadow-xl shadow-purple-500/10'
+                  ? 'bg-purple-600/20 border-purple-500 ring-2 ring-purple-500/30 shadow-xl shadow-purple-500/20'
                   : 'bg-slate-900 border-slate-800 hover:border-slate-700'
               }`}
             >

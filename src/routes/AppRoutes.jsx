@@ -6,7 +6,6 @@ import DashboardLayout from '../components/layout/DashboardLayout';
 
 // Public & Portal Pages
 import LandingPage from '../features/landing/pages/LandingPage';
-import PricingPage from '../features/landing/pages/PricingPage';
 import LoginPage from '../features/auth/pages/LoginPage';
 import RegisterPage from '../features/auth/pages/RegisterPage';
 import CaptivePortalPage from '../features/portal/pages/CaptivePortalPage';
@@ -35,7 +34,6 @@ export default function AppRoutes() {
     <Routes>
       {/* Routes Publics */}
       <Route path="/" element={<LandingPage />} />
-      <Route path="/tarifs" element={<PricingPage />} />
       <Route path='/abouts' element={<AboutPage />} />
       <Route path="/cgv" element={<LegalPlaceholderPage title="Conditions générales" />} />
       <Route path="/confidentialite" element={<LegalPlaceholderPage title="Politique de confidentialité" />} />

@@ -15,8 +15,8 @@ export default function PricingPage() {
   const [open, setOpen] = useState(false);
 
    const links = [
-    { name: 'Services', href: '#features' },
-    { name: 'Tarifs', href: '/tarifs' },
+    { name: 'Services', href: '/#services' },
+    { name: 'Tarifs', href: '/#pricing' },
     { name: 'À propos', href: '/#about' },
   ];
 
@@ -56,7 +56,7 @@ export default function PricingPage() {
   const footerColumns = [
     {
       title: 'Produit',
-      links: [{ label: 'Tarification', href: '/tarifs#pricing' }, { label: 'Fonctionnalités', href: '/#features' }, { label: 'Sécurité', href: '/abouts#security' }],
+      links: [{ label: 'Tarification', href: '/#pricing' }, { label: 'Fonctionnalités', href: '/#features' }, { label: 'Sécurité', href: '/abouts#security' }],
     },
     {
       title: 'Entreprise',

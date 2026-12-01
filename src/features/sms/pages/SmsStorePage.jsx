@@ -13,7 +13,7 @@ import {
 } from 'lucide-react';
 
 export default function SmsStorePage() {
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const paymentReference = searchParams.get('reference');
   const [balance, setBalance] = useState(0);
   const [packs, setPacks] = useState([]);
@@ -22,6 +22,8 @@ export default function SmsStorePage() {
   // État d'achat
   const [selectedPack, setSelectedPack] = useState(null);
   const [phone, setPhone] = useState('');
+  const [network, setNetwork] = useState('mtn_cm');
+  const [statusRetryDelay, setStatusRetryDelay] = useState(0);
   const [purchasing, setPurchasing] = useState(false);
   const [message, setMessage] = useState(null);
 
@@ -65,10 +67,16 @@ export default function SmsStorePage() {
     const checkPayment = async () => {
       if (!active) return;
       attempts += 1;
+      let retryDelay = 5000;
 
       try {
         const result = await smsService.getSmsPurchaseStatus(paymentReference);
         if (!active) return;
+        if (result.payment_url) {
+          const checkoutUrl = new URL(result.payment_url);
+          if (checkoutUrl.protocol === 'https:') window.location.assign(checkoutUrl.href);
+          return;
+        }
 
         if (result.status === 'complete') {
           setMessage({
@@ -95,19 +103,23 @@ export default function SmsStorePage() {
           type: 'pending',
           text: 'Impossible de vérifier le paiement pour le moment. La vérification va réessayer automatiquement.',
         });
+        if (err.response?.status === 429) {
+          const retryAfter = Number(err.response.headers?.['retry-after'] || 15);
+          retryDelay = Math.max(15, Number.isFinite(retryAfter) ? retryAfter : 15) * 1000;
+        }
       }
 
       if (active && attempts < 60) {
-        timeoutId = setTimeout(checkPayment, 5000);
+        timeoutId = setTimeout(checkPayment, retryDelay);
       }
     };
 
-    checkPayment();
+    timeoutId = setTimeout(checkPayment, statusRetryDelay);
     return () => {
       active = false;
       clearTimeout(timeoutId);
     };
-  }, [paymentReference, fetchData]);
+  }, [paymentReference, fetchData, statusRetryDelay]);
 
   const handleBuy = async (e) => {
     e.preventDefault();
@@ -119,21 +131,31 @@ export default function SmsStorePage() {
     try {
       const result = await smsService.buySmsPack({
         packId: selectedPack.id || selectedPack._id,
-        phone
+        phone,
+        network
       });
-      const checkoutUrl = new URL(result.payment_url);
-      if (
-        checkoutUrl.protocol !== 'https:'
-        || !(checkoutUrl.hostname === 'notchpay.co' || checkoutUrl.hostname.endsWith('.notchpay.co'))
-      ) {
-        throw new Error('Adresse de paiement Notch Pay invalide.');
+      if (result.payment_url) {
+        const checkoutUrl = new URL(result.payment_url);
+        if (checkoutUrl.protocol !== 'https:') {
+          throw new Error('Adresse de paiement SasPay invalide.');
+        }
+        window.location.assign(checkoutUrl.href);
+      } else if (result.reference) {
+        setSearchParams({ reference: result.reference });
       }
-      window.location.assign(checkoutUrl.href);
     } catch (err) {
-      setMessage({
-        type: 'error',
-        text: err.response?.data?.error || err.message || 'Erreur lors de l\'achat du pack SMS.',
-      });
+      const recoveryReference = err.response?.data?.reference;
+      if (recoveryReference) {
+        const retryAfter = Number(err.response.headers?.['retry-after'] || 0);
+        setStatusRetryDelay(Math.max(0, retryAfter * 1000));
+        setMessage({ type: 'pending', text: 'Paiement en cours de vérification. Ne relancez pas l’achat.' });
+        setSearchParams({ reference: recoveryReference });
+      } else {
+        setMessage({
+          type: 'error',
+          text: err.response?.data?.error || err.message || 'Erreur lors de l\'achat du pack SMS.',
+        });
+      }
     } finally {
       setPurchasing(false);
     }
@@ -246,9 +268,15 @@ export default function SmsStorePage() {
                 className="w-full pl-9 pr-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-xs text-white focus:outline-none focus:border-purple-500 font-mono"
               />
             </div>
-            <p className="mt-1 text-[11px] text-slate-500">
-              Choisissez Orange Money ou MTN sur la page de paiement sécurisée.
-            </p>
+            <p className="mt-1 text-[11px] text-slate-500">Choisissez le même réseau que celui du numéro ci-dessus.</p>
+          </div>
+
+          <div>
+            <label htmlFor="sms-payment-network" className="block text-xs font-medium text-slate-400 mb-1">Réseau</label>
+            <select id="sms-payment-network" required value={network} onChange={(event) => setNetwork(event.target.value)} className="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-xs text-white">
+              <option value="mtn_cm">MTN MoMo</option>
+              <option value="orange_cm">Orange Money</option>
+            </select>
           </div>
 
           <button

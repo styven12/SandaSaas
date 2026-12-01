@@ -43,6 +43,7 @@ export default function CaptivePortalPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const paymentReference = searchParams.get('reference');
+  const [activePaymentReference, setActivePaymentReference] = useState('');
 
   // État du formulaire d'achat
   const [selectedPlan, setSelectedPlan] = useState(null);
@@ -51,6 +52,7 @@ export default function CaptivePortalPage() {
       ? sessionStorage.getItem(`pending-payment-phone:${paymentReference}`) || ''
       : ''
   ));
+  const [network, setNetwork] = useState('mtn_cm');
   const [whatsappPhone, setWhatsappPhone] = useState('');
   const [planPage, setPlanPage] = useState(0);
   const [step, setStep] = useState('SELECT_PLAN'); // SELECT_PLAN | PAYING | SUCCESS
@@ -62,6 +64,7 @@ export default function CaptivePortalPage() {
   const [credentials, setCredentials] = useState(null);
   const [copied, setCopied] = useState(false);
   const [paymentLoading, setPaymentLoading] = useState(false);
+  const [paymentStatusRetryDelay, setPaymentStatusRetryDelay] = useState(0);
   const plans = portalData?.plans || [];
   const planPageCount = Math.ceil(plans.length / 4);
   const visiblePlans = plans.slice(planPage * 4, planPage * 4 + 4);
@@ -99,37 +102,60 @@ export default function CaptivePortalPage() {
         zoneId: portalData?.zone?._id || portalData?.zone?.id,
         planId: selectedPlan._id || selectedPlan.id,
         phone,
+        network,
         whatsappPhone,
         mac,
         ip
       });
       if (res.reference) {
         sessionStorage.setItem(`pending-payment-phone:${res.reference}`, phone);
+        setActivePaymentReference(res.reference);
       }
 
-      const checkoutUrl = new URL(res.payment_url);
-      if (
-        checkoutUrl.protocol !== 'https:'
-        || !(checkoutUrl.hostname === 'notchpay.co' || checkoutUrl.hostname.endsWith('.notchpay.co'))
-      ) {
-        throw new Error('Adresse de paiement Notch Pay invalide.');
+      if (res.payment_url) {
+        const checkoutUrl = new URL(res.payment_url);
+        if (checkoutUrl.protocol !== 'https:') {
+          throw new Error('Adresse de paiement SasPay invalide.');
+        }
+        setStep('PAYING');
+        window.location.assign(checkoutUrl.href);
+      } else {
+        setStep('PAYING');
+        setPaymentLoading(true);
       }
-
-      setStep('PAYING');
-      window.location.assign(checkoutUrl.href);
     } catch (err) {
+      const recoveryReference = err.response?.data?.reference;
+      if (recoveryReference) {
+        const retryAfter = Number(err.response.headers?.['retry-after'] || 0);
+        setPaymentStatusRetryDelay(Math.max(0, retryAfter * 1000));
+        setActivePaymentReference(recoveryReference);
+        setStep('PAYING');
+        setPaymentLoading(true);
+        return;
+      }
       setError(err.response?.data?.error || err.message || "Échec de l'initialisation du paiement.");
       setPaymentLoading(false);
     }
   };
 
-  const pollTransactionStatus = useCallback((txId) => {
+  const pollTransactionStatus = useCallback((txId, initialDelay = 0) => {
     let attempts = 0;
     let paymentCompleted = false;
-    const interval = setInterval(async () => {
+    let timeoutId;
+    let active = true;
+    const checkStatus = async () => {
+      if (!active) return;
       attempts += 1;
+      let retryDelay = 5000;
       try {
         const res = await portalService.checkPaymentStatus(txId);
+        if (!active) return;
+        if (res.payment_url) {
+          const checkoutUrl = new URL(res.payment_url);
+          if (checkoutUrl.protocol === 'https:') window.location.assign(checkoutUrl.href);
+          active = false;
+          return;
+        }
         if (res.status === 'complete') {
           paymentCompleted = true;
           sessionStorage.removeItem(`pending-payment-phone:${txId}`);
@@ -139,10 +165,11 @@ export default function CaptivePortalPage() {
           setStep('SUCCESS');
           setPaymentLoading(false);
           if (['sent', 'not_configured'].includes(res.whatsapp_status)) {
-            clearInterval(interval);
+            active = false;
+            return;
           }
         } else if (res.status === 'failed') {
-          clearInterval(interval);
+          active = false;
           sessionStorage.removeItem(`pending-payment-phone:${txId}`);
           setError("Paiement échoué ou annulé sur votre téléphone.");
           setStep('SELECT_PLAN');
@@ -150,27 +177,38 @@ export default function CaptivePortalPage() {
         }
       } catch (err) {
         console.error('Échec de vérification du paiement:', err);
+        if (err.response?.status === 429) {
+          const retryAfter = Number(err.response.headers?.['retry-after'] || 15);
+          retryDelay = Math.max(15, Number.isFinite(retryAfter) ? retryAfter : 15) * 1000;
+        }
       }
 
       if (attempts >= 60) { // Vérification WhatsApp pendant cinq minutes.
-        clearInterval(interval);
+        active = false;
         if (paymentCompleted) {
           setWhatsappStatus((current) => ['sent', 'not_configured'].includes(current) ? current : 'failed');
         } else {
           setError("Le serveur n’a pas pu confirmer le paiement à temps. Ne relancez pas le paiement ; actualisez cette page ou contactez le support.");
         }
         setPaymentLoading(false);
+        return;
       }
-    }, 5000);
-    return () => clearInterval(interval);
+      if (active) timeoutId = setTimeout(checkStatus, retryDelay);
+    };
+    timeoutId = setTimeout(checkStatus, initialDelay);
+    return () => {
+      active = false;
+      clearTimeout(timeoutId);
+    };
   }, []);
 
   useEffect(() => {
-    if (!paymentReference) return undefined;
+    const referenceToCheck = paymentReference || activePaymentReference;
+    if (!referenceToCheck) return undefined;
     setStep('PAYING');
     setPaymentLoading(true);
-    return pollTransactionStatus(paymentReference);
-  }, [paymentReference, pollTransactionStatus]);
+    return pollTransactionStatus(referenceToCheck, paymentStatusRetryDelay);
+  }, [paymentReference, activePaymentReference, paymentStatusRetryDelay, pollTransactionStatus]);
 
   const handleCopyCredentials = () => {
     if (credentials?.username && credentials?.password) {
@@ -289,6 +327,11 @@ export default function CaptivePortalPage() {
                 className="w-full pl-10 pr-4 py-2.5 bg-slate-800 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-blue-500 font-mono"
               />
             </div>
+            <label htmlFor="payment-network" className="block text-xs font-semibold text-slate-300">Réseau Mobile Money</label>
+            <select id="payment-network" required value={network} onChange={(event) => setNetwork(event.target.value)} className="w-full rounded-xl border border-slate-700 bg-slate-800 px-3 py-2.5 text-sm text-white">
+              <option value="mtn_cm">MTN MoMo</option>
+              <option value="orange_cm">Orange Money</option>
+            </select>
             <p className="text-[11px] leading-5 text-slate-400">
               Ce numéro sera utilisé pour confirmer le paiement Mobile Money.
             </p>

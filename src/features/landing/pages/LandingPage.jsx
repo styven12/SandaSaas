@@ -18,8 +18,8 @@ export default function LandingPage() {
   const [open, setOpen] = useState(false);
 
   const links = [
-    { name: 'Services', href: '#features' },
-    { name: 'Tarifs', href: '/tarifs' },
+    { name: 'Services', href: '#services' },
+    { name: 'Tarifs', href: '#pricing' },
     { name: 'À propos', href: '#about' },
   ];
 
@@ -77,7 +77,7 @@ export default function LandingPage() {
   const footerColumns = [
     {
       title: 'Produit',
-      links: [{ label: 'Tarification', href: '/tarifs#pricing' }, { label: 'Fonctionnalités', href: '/#features' }, { label: 'Sécurité', href: '/abouts#security' }],
+      links: [{ label: 'Tarification', href: '#pricing' }, { label: 'Fonctionnalités', href: '#features' }, { label: 'Sécurité', href: '/abouts#security' }],
     },
     {
       title: 'Entreprise',
@@ -358,35 +358,31 @@ export default function LandingPage() {
         <section id="pricing" className="py-20 sm:py-24">
           <div className="mx-auto max-w-6xl px-4 sm:px-6">
             <div className="mx-auto mb-12 max-w-2xl text-center">
-              <p className="text-sm font-semibold uppercase tracking-[0.16em] text-indigo-600">Nos offres</p>
+              <p className="text-sm font-semibold uppercase tracking-[0.16em] text-emerald-400">Tarification transparente</p>
               <h2 className="mt-3 text-3xl font-black tracking-[-0.05em] text-slate-950 sm:text-4xl">
-                Des outils pensés pour chaque étape de votre activité.
+                Vous fixez le prix de vos accès WiFi.
               </h2>
+              <p className="mx-auto mt-4 max-w-2xl text-base leading-7 text-slate-600">Aucun abonnement mensuel. Wifisanda prélève 5 % sur chaque vente de ticket confirmée. Les frais de paiement Notch Pay sont facturés séparément.</p>
+              <p className="mx-auto mt-3 max-w-2xl text-sm leading-6 text-slate-500">Exemple : pour un ticket vendu 1 000 FCFA, la commission Wifisanda est de 50 FCFA et votre solde reçoit 950 FCFA, avant les frais Notch Pay.</p>
             </div>
+            <div className="flex flex-wrap justify-center gap-3 text-sm text-slate-300">
+              {['Prix par zone', 'Paiement Mobile Money', 'Gestion des tickets'].map((item) => <span key={item} className="rounded-full border border-slate-200/20 bg-white/5 px-4 py-2">{item}</span>)}
+            </div>
+            <div className="mt-8 text-center"><Link to="/register" className="inline-flex items-center justify-center rounded-full bg-emerald-500 px-6 py-3 text-sm font-semibold text-slate-950 transition hover:bg-emerald-400">Créer mon espace</Link></div>
+          </div>
+        </section>
 
+        <section id="services" className="py-12 sm:py-16">
+          <div className="mx-auto max-w-6xl px-4 sm:px-6">
+            <div className="mx-auto mb-10 max-w-2xl text-center">
+              <p className="text-sm font-semibold uppercase tracking-[0.16em] text-emerald-400">Services</p>
+              <h2 className="mt-3 text-3xl font-black tracking-[-0.05em] text-slate-950 sm:text-4xl">Tout ce qu’il faut pour gérer votre WiFi.</h2>
+            </div>
             <div className="grid gap-6 md:grid-cols-3">
-              {offerCards.map((card) => (
-                <article
-                  key={card.title}
-                  className="group overflow-hidden rounded-[26px] border border-slate-200 bg-white shadow-[0_18px_36px_rgba(15,23,42,0.04)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_22px_40px_rgba(15,23,42,0.08)]"
-                >
-                  <div className="overflow-hidden">
-                    <img
-                      src={card.image}
-                      alt={card.title}
-                      className="h-56 w-full object-cover transition duration-500 group-hover:scale-[1.03]"
-                    />
-                  </div>
-
-                  <div className="p-6">
-                    <div className="inline-flex rounded-full bg-slate-100 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-600">
-                      {card.tag}
-                    </div>
-                    <h3 className="mt-4 text-2xl font-bold text-slate-900">{card.title}</h3>
-                    <p className="mt-3 text-sm leading-7 text-slate-600">{card.text}</p>
-                  </div>
-                </article>
-              ))}
+              {offerCards.map((card) => <article key={card.title} className="overflow-hidden rounded-[26px] border border-white/10 bg-white/5 shadow-xl">
+                <img src={card.image} alt={card.title} className="h-48 w-full object-cover opacity-80" />
+                <div className="p-6"><div className="inline-flex rounded-full bg-white/10 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-300">{card.tag}</div><h3 className="mt-4 text-2xl font-bold text-slate-100">{card.title}</h3><p className="mt-3 text-sm leading-7 text-slate-400">{card.text}</p></div>
+              </article>)}
             </div>
           </div>
         </section>

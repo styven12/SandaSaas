@@ -18,8 +18,8 @@ export default function AboutPage() {
   const [open, setOpen] = useState(false);
 
    const links = [
-    { name: 'Services', href: '/#features' },
-    { name: 'Tarifs', href: '/tarifs' },
+    { name: 'Services', href: '/#services' },
+    { name: 'Tarifs', href: '/#pricing' },
     { name: 'À propos', href: '/abouts' },
   ];
 
@@ -62,7 +62,7 @@ export default function AboutPage() {
   const footerColumns = [
     {
       title: 'Produit',
-      links: [{ label: 'Tarification', href: '/tarifs#pricing' }, { label: 'Fonctionnalités', href: '/#features' }, { label: 'Sécurité', href: '/abouts#security' }],
+      links: [{ label: 'Tarification', href: '/#pricing' }, { label: 'Fonctionnalités', href: '/#features' }, { label: 'Sécurité', href: '/abouts#security' }],
     },
     {
       title: 'Entreprise',
@@ -238,7 +238,7 @@ export default function AboutPage() {
               </p>
 
               <Link
-                to="/tarifs"
+                to="/#pricing"
                 className="inline-flex items-center gap-2 rounded-full bg-slate-900 px-6 py-3.5 text-sm font-semibold text-white shadow-[0_15px_30px_rgba(15,23,42,0.15)] transition hover:-translate-y-0.5 hover:bg-slate-800"
               >
                 Découvrir nos offres

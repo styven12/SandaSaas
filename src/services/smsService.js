@@ -18,6 +18,7 @@ export const smsService = {
       pack_key: packKey,
       packId: packKey,
       phone: purchaseData.phone,
+      network: purchaseData.network,
     });
     return response.data;
   },

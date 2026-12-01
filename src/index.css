@@ -117,115 +117,102 @@ a[href]:active {
   }
 }
 
-/* Brand theme: deep blue surfaces with soft blue-gray text and indigo highlights. */
-.landing-page-shell {
-  background: #0b1220 !important;
-  color: #e2e8f0 !important;
-  overflow-x: clip;
+/* Palette globale : noir dominant, gris translucide, vert réservé aux actions. */
+:root {
+  --brand-black: #090b0a;
+  --brand-gray: rgba(148, 163, 154, 0.12);
+  --brand-gray-border: rgba(203, 213, 205, 0.16);
+  --brand-green: #22c55e;
 }
+
+body,
+.landing-page-shell,
+.dashboard-shell {
+  background: var(--brand-black) !important;
+  color: #e5e7eb !important;
+}
+
+.landing-page-shell { overflow-x: clip; }
+
+/* Reprise du même fond et des mêmes surfaces dans les écrans authentifiés. */
+.bg-slate-950 { background-color: var(--brand-black) !important; }
+.bg-slate-900 { background-color: #101311 !important; }
+.bg-slate-800, .bg-slate-700 { background-color: var(--brand-gray) !important; }
+.bg-white, .bg-white\/80, .bg-slate-50, .bg-slate-100 { background-color: var(--brand-gray) !important; }
+[class*="border-slate-700"], [class*="border-slate-800"],
+[class*="border-slate-200"], [class*="border-slate-300"] { border-color: var(--brand-gray-border) !important; }
+
+/* Bleu, violet et ambre deviennent des accents gris cohérents. */
+[class*="bg-blue-"], [class*="bg-indigo-"], [class*="bg-violet-"],
+[class*="bg-amber-"], [class*="bg-cyan-"] { background-color: var(--brand-gray) !important; }
+[class*="text-blue-"], [class*="text-indigo-"], [class*="text-violet-"],
+[class*="text-amber-"], [class*="text-cyan-"] { color: #c4cbc6 !important; }
 
 .landing-page-shell [class~="bg-[#f5f7fb]"],
 .landing-page-shell .bg-white\/80,
-.landing-page-shell .bg-white {
-  background-color: #111c32 !important;
-}
-
+.landing-page-shell .bg-white,
+.dashboard-shell .bg-white,
 .landing-page-shell .bg-slate-50,
-.landing-page-shell .bg-slate-100 {
-  background-color: #1a2942 !important;
+.landing-page-shell .bg-slate-100,
+.dashboard-shell .bg-slate-50 {
+  background-color: var(--brand-gray) !important;
 }
 
-.landing-page-shell .bg-indigo-50,
-.landing-page-shell .bg-blue-50 {
-  background-color: #1b2942 !important;
-}
-
-.landing-page-shell .bg-indigo-100,
-.landing-page-shell .bg-blue-100,
-.landing-page-shell .bg-violet-100,
-.landing-page-shell .bg-emerald-100,
-.landing-page-shell .bg-amber-100 {
-  background-color: #223654 !important;
-}
-
-.landing-page-shell a.bg-slate-900,
-.landing-page-shell button.bg-slate-900,
-.dashboard-shell a.bg-slate-900,
-.dashboard-shell button.bg-slate-900 {
-  background-color: #4f46e5 !important;
-}
-
-.landing-page-shell a.bg-slate-900:hover,
-.landing-page-shell button.bg-slate-900:hover,
-.dashboard-shell a.bg-slate-900:hover,
-.dashboard-shell button.bg-slate-900:hover {
-  background-color: #4338ca !important;
-}
-
-.landing-page-shell [class*="border-slate-200"] {
-  border-color: #273750 !important;
+.landing-page-shell [class*="border-slate-200"],
+.dashboard-shell [class*="border-slate-200"],
+.dashboard-shell [class*="border-slate-300"] {
+  border-color: var(--brand-gray-border) !important;
 }
 
 .landing-page-shell .text-slate-950,
-.landing-page-shell .text-slate-900 {
-  color: #f1f5f9 !important;
-}
-
-.landing-page-shell .text-slate-700 {
-  color: #d5deeb !important;
-}
-
-.landing-page-shell .text-slate-600,
-.landing-page-shell .text-slate-500 {
-  color: #9eacc2 !important;
-}
-
-.landing-page-shell .text-indigo-700,
-.landing-page-shell .text-indigo-600,
-.landing-page-shell .text-blue-700,
-.landing-page-shell .text-violet-700,
-.landing-page-shell .text-emerald-700,
-.landing-page-shell .text-amber-700 {
-  color: #a5b4fc !important;
-}
-
-.landing-page-shell footer {
-  background-color: #0e192c !important;
-}
-
-.dashboard-shell .bg-white {
-  background-color: #0f172a !important;
-}
-
-.dashboard-shell .bg-slate-50 {
-  background-color: #111c32 !important;
-}
-
-.dashboard-shell [class*="border-slate-200"],
-.dashboard-shell [class*="border-slate-300"] {
-  border-color: #334155 !important;
-}
-
+.landing-page-shell .text-slate-900,
 .dashboard-shell .text-slate-950,
-.dashboard-shell .text-slate-900 {
-  color: #f1f5f9 !important;
-}
+.dashboard-shell .text-slate-900 { color: #f3f4f3 !important; }
 
+.landing-page-shell .text-slate-700,
+.landing-page-shell .text-slate-600,
+.landing-page-shell .text-slate-500,
 .dashboard-shell .text-slate-700,
-.dashboard-shell .text-slate-600 {
-  color: #cbd5e1 !important;
+.dashboard-shell .text-slate-600 { color: #b7beb9 !important; }
+
+/* Les teintes d’accent décoratives sont ramenées au gris neutre. */
+.landing-page-shell [class*="bg-indigo-"], .landing-page-shell [class*="bg-blue-"],
+.landing-page-shell [class*="bg-violet-"], .landing-page-shell [class*="bg-amber-"],
+.landing-page-shell [class*="bg-emerald-100"], .dashboard-shell [class*="bg-indigo-50"],
+.dashboard-shell [class*="bg-blue-50"], .dashboard-shell [class*="bg-amber-50"] {
+  background-color: var(--brand-gray) !important;
 }
 
-.dashboard-shell input,
-.dashboard-shell select,
-.dashboard-shell textarea {
-  color: #f1f5f9;
-  background-color: #111c32;
-  border-color: #334155;
+.landing-page-shell [class*="text-indigo-"], .landing-page-shell [class*="text-blue-"],
+.landing-page-shell [class*="text-violet-"], .landing-page-shell [class*="text-amber-"],
+.landing-page-shell [class*="text-emerald-700"], .dashboard-shell [class*="text-blue-"],
+.dashboard-shell [class*="text-indigo-"], .dashboard-shell [class*="text-amber-"] {
+  color: #c4cbc6 !important;
 }
 
-.dashboard-shell input::placeholder,
-.dashboard-shell textarea::placeholder {
-  color: #94a3b8;
+/* Les boutons et liens d’action utilisent le vert de marque. */
+button[class*="bg-blue-"], button[class*="bg-indigo-"], button[class*="bg-amber-"],
+button[class*="bg-emerald-"], button[class*="bg-slate-900"],
+a[class*="bg-blue-"], a[class*="bg-indigo-"], a[class*="bg-amber-"],
+a[class*="bg-emerald-"], .landing-page-shell a.bg-slate-900, .dashboard-shell a.bg-slate-900 {
+  background-color: var(--brand-green) !important;
+  color: #07110a !important;
 }
+
+button[class*="bg-blue-"]:hover, button[class*="bg-indigo-"]:hover,
+button[class*="bg-amber-"]:hover, button[class*="bg-emerald-"]:hover,
+button[class*="bg-slate-900"]:hover, a[class*="bg-blue-"]:hover,
+a[class*="bg-indigo-"]:hover, a[class*="bg-amber-"]:hover,
+a[class*="bg-emerald-"]:hover, .landing-page-shell a.bg-slate-900:hover,
+.dashboard-shell a.bg-slate-900:hover { background-color: #4ade80 !important; }
+
+.landing-page-shell footer { background-color: #0d100e !important; }
+
+.dashboard-shell input, .dashboard-shell select, .dashboard-shell textarea {
+  color: #f3f4f3;
+  background-color: var(--brand-gray);
+  border-color: var(--brand-gray-border);
+}
+
+.dashboard-shell input::placeholder, .dashboard-shell textarea::placeholder { color: #8b948d; }
 

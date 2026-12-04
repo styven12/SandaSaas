@@ -1,8 +1,10 @@
-import React, { useState, useEffect } from 'react';
+import React, { Suspense, lazy, useState, useEffect } from 'react';
 import { dashboardService } from '../../../services/dashboardService';
 import KpiCards from '../components/KpiCards';
 import RecentTransactions from '../components/RecentTransactions';
 import { Loader2, RefreshCw } from 'lucide-react';
+
+const ZonePerformanceChart = lazy(() => import('../components/ZonePerformanceChart'));
 
 export default function OverviewPage() {
   const [loading, setLoading] = useState(true);
@@ -59,6 +61,11 @@ export default function OverviewPage() {
 
       {/* Cartes KPI */}
       <KpiCards stats={stats} />
+
+      {/* Performance par zone */}
+      <Suspense fallback={<div className="h-80 animate-pulse rounded-2xl border border-slate-800 bg-slate-900" />}>
+        <ZonePerformanceChart zones={stats?.zonePerformance || []} />
+      </Suspense>
 
       {/* Transactions Récents */}
       <RecentTransactions transactions={stats?.recentTransactions} />

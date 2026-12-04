@@ -13,6 +13,10 @@ export const adminService = {
     return response.data;
   },
   getOverview: async () => (await API.get('/admin/overview', { headers: { Authorization: `Bearer ${getToken()}` } })).data,
+  getTenantPayouts: async () => (await API.get('/admin/tenant-payouts', { headers: { Authorization: `Bearer ${getToken()}` } })).data,
+  initializeTenantPayout: async (id) => (await API.post(`/admin/tenant-payouts/${id}/initialize`, {}, { headers: { Authorization: `Bearer ${getToken()}` } })).data,
+  verifyTenantPayout: async (id) => (await API.post(`/admin/tenant-payouts/${id}/verify`, {}, { headers: { Authorization: `Bearer ${getToken()}` } })).data,
+  rejectTenantPayout: async (id) => (await API.post(`/admin/tenant-payouts/${id}/reject`, {}, { headers: { Authorization: `Bearer ${getToken()}` } })).data,
   createPayout: async (data) => (await API.post('/admin/payouts', data, { headers: { Authorization: `Bearer ${getToken()}` } })).data,
   updatePayout: async (id, status) => (await API.patch(`/admin/payouts/${id}`, { status }, { headers: { Authorization: `Bearer ${getToken()}` } })).data,
   updateCredentials: async (data) => (await API.put('/admin/credentials', data, { headers: { Authorization: `Bearer ${getToken()}` } })).data,

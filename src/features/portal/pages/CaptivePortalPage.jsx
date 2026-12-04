@@ -52,6 +52,9 @@ export default function CaptivePortalPage() {
       ? sessionStorage.getItem(`pending-payment-phone:${paymentReference}`) || ''
       : ''
   ));
+  const [firstName, setFirstName] = useState('');
+  const [lastName, setLastName] = useState('');
+  const [email, setEmail] = useState('');
   const [network, setNetwork] = useState('mtn_cm');
   const [whatsappPhone, setWhatsappPhone] = useState('');
   const [planPage, setPlanPage] = useState(0);
@@ -102,6 +105,9 @@ export default function CaptivePortalPage() {
         zoneId: portalData?.zone?._id || portalData?.zone?.id,
         planId: selectedPlan._id || selectedPlan.id,
         phone,
+        firstName,
+        lastName,
+        email,
         network,
         whatsappPhone,
         mac,
@@ -313,12 +319,47 @@ export default function CaptivePortalPage() {
           {/* Formulaire de Paiement Mobile Money */}
           <form onSubmit={handlePayment} className="space-y-3 bg-slate-900 border border-slate-800 p-4 rounded-2xl">
             <label className="text-xs font-semibold text-slate-400 uppercase tracking-wider block">
-              2. Numéro Mobile Money
+              2. Vos informations et le paiement
             </label>
 
+            <label htmlFor="customer-first-name" className="block text-xs font-semibold text-slate-300">Prénom</label>
+            <input
+              id="customer-first-name"
+              type="text"
+              autoComplete="given-name"
+              required
+              maxLength={120}
+              value={firstName}
+              onChange={(event) => setFirstName(event.target.value)}
+              className="w-full px-3 py-2.5 bg-slate-800 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-blue-500"
+            />
+            <label htmlFor="customer-last-name" className="block text-xs font-semibold text-slate-300">Nom</label>
+            <input
+              id="customer-last-name"
+              type="text"
+              autoComplete="family-name"
+              required
+              maxLength={120}
+              value={lastName}
+              onChange={(event) => setLastName(event.target.value)}
+              className="w-full px-3 py-2.5 bg-slate-800 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-blue-500"
+            />
+            <label htmlFor="customer-email" className="block text-xs font-semibold text-slate-300">E-mail</label>
+            <input
+              id="customer-email"
+              type="email"
+              autoComplete="email"
+              required
+              maxLength={254}
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+              className="w-full px-3 py-2.5 bg-slate-800 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-blue-500"
+            />
+            <label htmlFor="customer-phone" className="block text-xs font-semibold text-slate-300">Numéro Mobile Money</label>
             <div className="relative">
               <Smartphone className="w-5 h-5 text-slate-500 absolute left-3 top-2.5" />
               <input
+                id="customer-phone"
                 type="tel"
                 required
                 placeholder="+237 670 000 000"
@@ -361,7 +402,7 @@ export default function CaptivePortalPage() {
 
             <button
               type="submit"
-              disabled={paymentLoading || !phone || !whatsappPhone || !whatsappConsent}
+              disabled={paymentLoading || !firstName || !lastName || !email || !phone || !whatsappPhone || !whatsappConsent}
               className="w-full py-3 bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white font-bold text-sm rounded-xl flex items-center justify-center gap-2 transition shadow-lg shadow-blue-600/30"
             >
               {paymentLoading ? (

@@ -47,7 +47,7 @@ export default function BalanceCard({ balanceData, onPayoutRequested }) {
             <div className="text-3xl font-extrabold text-white tracking-tight">
               {(balanceData?.available || 0).toLocaleString('fr-FR')} FCFA
             </div>
-            <p className="text-[11px] text-slate-400">Transfert direct vers Orange / MTN Mobile Money</p>
+            <p className="text-[11px] text-slate-400">Transfert vers Orange / MTN après validation de la demande</p>
           </div>
           <button
             onClick={() => setShowModal(true)}

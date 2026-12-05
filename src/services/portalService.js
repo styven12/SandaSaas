@@ -12,9 +12,6 @@ export const portalService = {
     const response = await API.post('/payments/initiate', {
       plan_id: paymentData.plan_id || paymentData.planId,
       phone: paymentData.phone,
-      first_name: paymentData.firstName,
-      last_name: paymentData.lastName,
-      email: paymentData.email,
       network: paymentData.network,
       whatsapp_phone: paymentData.whatsappPhone,
     });

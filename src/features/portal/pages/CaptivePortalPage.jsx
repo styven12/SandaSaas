@@ -54,6 +54,9 @@ export default function CaptivePortalPage() {
   ));
   const [network, setNetwork] = useState('mtn_cm');
   const [whatsappPhone, setWhatsappPhone] = useState('');
+  const [customerFirstName, setCustomerFirstName] = useState('');
+  const [customerLastName, setCustomerLastName] = useState('');
+  const [customerEmail, setCustomerEmail] = useState('clientsanda@gmail.com');
   const [planPage, setPlanPage] = useState(0);
   const [step, setStep] = useState('SELECT_PLAN'); // SELECT_PLAN | PAYING | SUCCESS
   const [whatsappConsent, setWhatsappConsent] = useState(false);
@@ -104,6 +107,9 @@ export default function CaptivePortalPage() {
         phone,
         network,
         whatsappPhone,
+        firstName: customerFirstName,
+        lastName: customerLastName,
+        email: customerEmail,
         mac,
         ip
       });
@@ -315,6 +321,13 @@ export default function CaptivePortalPage() {
             <label className="text-xs font-semibold text-slate-400 uppercase tracking-wider block">
               2. Vos informations et le paiement
             </label>
+
+            <label htmlFor="customer-first-name" className="block text-xs font-semibold text-slate-300">Prénom</label>
+            <input id="customer-first-name" type="text" required value={customerFirstName} onChange={(e) => setCustomerFirstName(e.target.value)} className="w-full px-4 py-2.5 bg-slate-800 border border-slate-700 rounded-xl text-sm text-white" />
+            <label htmlFor="customer-last-name" className="block text-xs font-semibold text-slate-300">Nom</label>
+            <input id="customer-last-name" type="text" required value={customerLastName} onChange={(e) => setCustomerLastName(e.target.value)} className="w-full px-4 py-2.5 bg-slate-800 border border-slate-700 rounded-xl text-sm text-white" />
+            <label htmlFor="customer-email" className="block text-xs font-semibold text-slate-300">Adresse e-mail</label>
+            <input id="customer-email" type="email" required value={customerEmail} onChange={(e) => setCustomerEmail(e.target.value)} className="w-full px-4 py-2.5 bg-slate-800 border border-slate-700 rounded-xl text-sm text-white" />
 
             <label htmlFor="customer-phone" className="block text-xs font-semibold text-slate-300">Numéro Mobile Money</label>
             <div className="relative">

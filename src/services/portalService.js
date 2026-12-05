@@ -14,6 +14,9 @@ export const portalService = {
       phone: paymentData.phone,
       network: paymentData.network,
       whatsapp_phone: paymentData.whatsappPhone,
+      first_name: paymentData.firstName,
+      last_name: paymentData.lastName,
+      email: paymentData.email,
     });
     return response.data;
   },

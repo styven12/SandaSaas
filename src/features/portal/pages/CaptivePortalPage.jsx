@@ -71,6 +71,7 @@ export default function CaptivePortalPage() {
   const plans = portalData?.plans || [];
   const planPageCount = Math.ceil(plans.length / 4);
   const visiblePlans = plans.slice(planPage * 4, planPage * 4 + 4);
+  const totalToPay = selectedPlan ? Math.round(Number(selectedPlan.price) * 1.005) : 0;
 
   // Charger les forfaits et infos de la zone
   useEffect(() => {
@@ -91,6 +92,12 @@ export default function CaptivePortalPage() {
     };
     fetchPortal();
   }, [slug]);
+
+  useEffect(() => {
+    if (!portalData?.zone) return;
+    setCustomerFirstName(portalData.zone.name || '');
+    setCustomerLastName(portalData.zone.owner || '');
+  }, [portalData]);
 
   // Gestion de la commande & paiement
   const handlePayment = async (e) => {
@@ -296,7 +303,7 @@ export default function CaptivePortalPage() {
                       </div>
                     </div>
                     <div className="text-right">
-                      <div className="text-base font-extrabold text-emerald-400">{plan.price} FCFA</div>
+                      <div className="text-base font-extrabold text-emerald-400">{Math.round(Number(plan.price) * 1.005).toLocaleString('fr-FR')} FCFA</div>
                       <div className={`w-5 h-5 rounded-full border flex items-center justify-center ml-auto mt-1 ${
                         isSelected ? 'border-blue-500 bg-blue-500' : 'border-slate-700'
                       }`}>
@@ -321,6 +328,7 @@ export default function CaptivePortalPage() {
             <label className="text-xs font-semibold text-slate-400 uppercase tracking-wider block">
               2. Vos informations et le paiement
             </label>
+            <p className="rounded-xl border border-amber-500/20 bg-amber-500/10 p-3 text-xs leading-5 text-amber-200">Le montant affiché inclut une majoration de 0,5 %.</p>
 
             <label htmlFor="customer-first-name" className="block text-xs font-semibold text-slate-300">Prénom</label>
             <input id="customer-first-name" type="text" required value={customerFirstName} onChange={(e) => setCustomerFirstName(e.target.value)} className="w-full px-4 py-2.5 bg-slate-800 border border-slate-700 rounded-xl text-sm text-white" />
@@ -382,7 +390,7 @@ export default function CaptivePortalPage() {
               {paymentLoading ? (
                 <Loader2 className="w-5 h-5 animate-spin" />
               ) : (
-                <>Payer {selectedPlan ? `${selectedPlan.price} FCFA` : ''}</>
+                <>Payer {totalToPay ? `${totalToPay.toLocaleString('fr-FR')} FCFA` : ''}</>
               )}
             </button>
           </form>
